@@ -1,7 +1,7 @@
-# Remplacer PROPRIETAIRE. Ces fichiers décident de ce qui part en production.
-*                    @PROPRIETAIRE
-/.github/            @PROPRIETAIRE
-/security/           @PROPRIETAIRE
-/scripts/            @PROPRIETAIRE
-/deploy/             @PROPRIETAIRE
-/.gitleaks.toml      @PROPRIETAIRE
+# Remplacer salmanekholti1-creator. Ces fichiers décident de ce qui part en production.
+*                    @salmanekholti1-creator
+/.github/            @salmanekholti1-creator
+/security/           @salmanekholti1-creator
+/scripts/            @salmanekholti1-creator
+/deploy/             @salmanekholti1-creator
+/.gitleaks.toml      @salmanekholti1-creator

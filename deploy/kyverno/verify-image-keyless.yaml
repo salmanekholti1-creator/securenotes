@@ -1,5 +1,5 @@
 # Production : signature « keyless » Sigstore. L'identité attendue est le workflow de la branche main.
-# Remplacer PROPRIETAIRE par le compte ou l'organisation GitHub (en minuscules pour ghcr.io).
+# Remplacer salmanekholti1-creator par le compte ou l'organisation GitHub (en minuscules pour ghcr.io).
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -12,7 +12,7 @@ spec:
     namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: production}}
     resourceRules:
       - {apiGroups: [""], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [pods]}
-  matchImageReferences: [{glob: "ghcr.io/PROPRIETAIRE/securenotes*"}]
+  matchImageReferences: [{glob: "ghcr.io/salmanekholti1-creator/securenotes*"}]
   validationConfigurations: {mutateDigest: false, verifyDigest: true, required: true}
   attestors:
     - name: github
@@ -20,7 +20,7 @@ spec:
         keyless:
           identities:
             - issuer: https://token.actions.githubusercontent.com
-              subject: https://github.com/PROPRIETAIRE/securenotes/.github/workflows/devsecops.yml@refs/heads/main
+              subject: https://github.com/salmanekholti1-creator/securenotes/.github/workflows/devsecops.yml@refs/heads/main
         ctlog: {url: "https://rekor.sigstore.dev"}
   validations:
     - expression: images.containers.map(i, verifyImageSignatures(i, [attestors.github])).all(n, n > 0)

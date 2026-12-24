@@ -1,5 +1,5 @@
 image:
-  repository: ghcr.io/PROPRIETAIRE/securenotes
+  repository: ghcr.io/salmanekholti1-creator/securenotes
   # Le digest est obligatoire en pratique : c'est lui qui est signé et vérifié par Kyverno.
   digest: ""
   tag: ""
