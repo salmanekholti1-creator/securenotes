@@ -1,0 +1,22 @@
+<!doctype html><html lang=fr><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Tableau de bord DevSecOps</title><style>
+body{margin:0;background:#f3f6f8;color:#17212b;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem}
+section{
+background:#fff;border:1px solid #d5dce3;border-radius:8px;padding:16px 20px;margin-top:16px;
+overflow-x:auto}
+.tuiles{display:grid;
+grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.tuiles b{display:block;font-size:1.7rem;line-height:1.2}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e6ebef}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barre{height:12px;background:#0b6e4f;border-radius:2px;min-width:2px}.ko{color:#8c1d18}.ok{color:#0b6e4f}
+</style><main>
+<h1>Tableau de bord DevSecOps</h1><p>Commit local, 2026-12-24T00:30:45+00:00</p>
+<section><h2 class=ok>Livraison autorisée</h2><ul><li>Seuils respectés</li></ul></section>
+<section><div class=tuiles><div><b style="color:#8c1d18">0</b>critiques</div><div><b style="color:#c4501b">0</b>hautes</div><div><b style="color:#b98900">4</b>moyennes</div><div><b style="color:#5b6875">2</b>basses</div><div><b>210 s</b>temps cumulé des étapes</div><div><b>90 %</b>couverture des tests</div></div></section>
+<section><h2>Durée des étapes</h2><table><tr><td>lint</td><td class=n>0.7 s</td><td style='width:60%'><div class=barre style='width:0.4%'></div></td></tr><tr><td>secrets</td><td class=n>0.7 s</td><td style='width:60%'><div class=barre style='width:0.4%'></div></td></tr><tr><td>tests</td><td class=n>4.4 s</td><td style='width:60%'><div class=barre style='width:2.5%'></div></td></tr><tr><td>tests-securite</td><td class=n>5.1 s</td><td style='width:60%'><div class=barre style='width:2.9%'></div></td></tr><tr><td>sast</td><td class=n>8.4 s</td><td style='width:60%'><div class=barre style='width:4.7%'></div></td></tr><tr><td>sca</td><td class=n>0.3 s</td><td style='width:60%'><div class=barre style='width:0.1%'></div></td></tr><tr><td>iac</td><td class=n>5.5 s</td><td style='width:60%'><div class=barre style='width:3.1%'></div></td></tr><tr><td>image</td><td class=n>6.9 s</td><td style='width:60%'><div class=barre style='width:3.9%'></div></td></tr><tr><td>gate-statique</td><td class=n>0.1 s</td><td style='width:60%'><div class=barre style='width:0.0%'></div></td></tr><tr><td>dast</td><td class=n>178.4 s</td><td style='width:60%'><div class=barre style='width:100.0%'></div></td></tr><tr><td>gate-final</td><td class=n>0.1 s</td><td style='width:60%'><div class=barre style='width:0.1%'></div></td></tr></table></section>
+<section><h2>Constats (8, 200 affichés au maximum)</h2><table>
+<tr><th>Sévérité<th>Outil<th>Règle<th>Description<th>Emplacement<th>Statut</tr><tr><td style='color:#b98900'>MEDIUM</td><td>checkov</td><td>CKV_K8S_35</td><td>Prefer using secrets as files over secrets as environment variables</td><td>helm/securenotes.yaml:Deployment.staging.securenotes</td><td>retenu</td></tr><tr><td style='color:#b98900'>MEDIUM</td><td>checkov</td><td>CKV_K8S_35</td><td>Prefer using secrets as files over secrets as environment variables</td><td>helm/securenotes.yaml:StatefulSet.staging.securenotes-db</td><td>retenu</td></tr><tr><td style='color:#b98900'>MEDIUM</td><td>checkov</td><td>CKV_K8S_40</td><td>Containers should run as a high UID to avoid host conflict</td><td>helm/securenotes.yaml:StatefulSet.staging.securenotes-db</td><td>retenu</td></tr><tr><td style='color:#b98900'>MEDIUM</td><td>trivy-config</td><td>KSV-0125</td><td>Restrict container images to trusted registries</td><td>helm/securenotes.yaml:95</td><td>retenu</td></tr><tr><td style='color:#5b6875'>LOW</td><td>trivy-config</td><td>KSV-0020</td><td>Runs with UID &lt;= 10000</td><td>helm/securenotes.yaml:152</td><td>retenu</td></tr><tr><td style='color:#5b6875'>LOW</td><td>trivy-config</td><td>KSV-0021</td><td>Runs with GID &lt;= 10000</td><td>helm/securenotes.yaml:152</td><td>retenu</td></tr><tr><td style='color:#c4501b'>HIGH</td><td>trivy-licences</td><td>LGPL-3.0-only</td><td>Licence LGPL-3.0-only (restricted)</td><td>psycopg</td><td>licence autorisée</td></tr><tr><td style='color:#c4501b'>HIGH</td><td>trivy-licences</td><td>LGPL-3.0-only</td><td>Licence LGPL-3.0-only (restricted)</td><td>psycopg-binary</td><td>licence autorisée</td></tr></table></section></main></html>

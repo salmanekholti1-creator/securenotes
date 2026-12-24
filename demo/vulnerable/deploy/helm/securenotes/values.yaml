@@ -1,0 +1,11 @@
+# FAILLE : conteneur privilégié, root, sans limites, exposé en NodePort.
+image: {repository: securenotes, digest: "", tag: vulnerable, pullPolicy: IfNotPresent}
+replicas: 1
+service: {type: NodePort, port: 80}
+cookieSecure: "false"
+existingSecret: securenotes-secrets
+podSecurityContext: {runAsUser: 0}
+containerSecurityContext: {privileged: true, allowPrivilegeEscalation: true}
+resources: {}
+networkPolicy: {enabled: false}
+postgres: {image: "postgres:latest", storage: 1Gi}

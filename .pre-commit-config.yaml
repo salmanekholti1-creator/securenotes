@@ -1,0 +1,9 @@
+# Installation : pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - {id: gitleaks, name: Secrets, language: system, pass_filenames: false,
+         entry: "bash -c 'PATH=$PWD/.tools/bin:$PATH gitleaks git --staged --no-banner --redact .'"}
+      - {id: ruff, name: Lint Python, language: system, types: [python], entry: ruff check, exclude: ^demo/vulnerable/}
+      - {id: format, name: Format Python, language: system, types: [python], entry: ruff format --check, exclude: ^demo/vulnerable/}
+      - {id: bandit, name: SAST rapide, language: system, types: [python], entry: bandit -q -ll, exclude: ^(demo|tests)/}

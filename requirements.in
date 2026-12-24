@@ -1,0 +1,7 @@
+flask
+flask-wtf
+gunicorn
+itsdangerous
+prometheus-client
+psycopg[binary]
+pyyaml

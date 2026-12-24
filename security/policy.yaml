@@ -1,0 +1,41 @@
+# Politique de sécurité du pipeline, appliquée par scripts/gate.py.
+# Toute modification passe par une revue de code (voir .github/CODEOWNERS).
+
+# audit   : le pipeline signale mais ne bloque pas (phase d'adoption)
+# enforce : le pipeline bloque dès qu'un seuil est dépassé
+mode: enforce
+
+# Nombre maximal de constats tolérés par sévérité ; null = pas de limite.
+seuils:
+  CRITICAL: 0
+  HIGH: 0
+  MEDIUM: 10
+  LOW: null
+
+# Une vulnérabilité de paquet sans correctif publié est affichée mais ne bloque pas :
+# l'équipe ne peut rien y faire, et un blocage permanent serait contourné.
+ignorer_sans_correctif: true
+
+# Licences restrictives acceptées : la LGPL n'impose rien à une application qui se contente
+# d'importer la bibliothèque (psycopg). Les autres licences HIGH ou CRITICAL bloquent.
+licences_autorisees: [LGPL-3.0-only]
+
+# Délais de correction (jours) à partir de la première détection.
+delais_correction: {CRITICAL: 2, HIGH: 7, MEDIUM: 30, LOW: 90}
+
+# Rapports obligatoires. Un rapport absent bloque la livraison : un scanner en panne
+# ne doit jamais être confondu avec une absence de vulnérabilité.
+rapports:
+  statique: [gitleaks, semgrep, bandit, hadolint, zizmor, tests-securite, trivy-deps, trivy-config, checkov, trivy-image, trivy-licences]
+  final: [gitleaks, semgrep, bandit, hadolint, zizmor, tests-securite, trivy-deps, trivy-config, checkov, trivy-image, trivy-licences, zap]
+
+# Exceptions : justification, responsable et date d'expiration obligatoires (90 jours maximum).
+# Une exception expirée est ignorée : le constat redevient bloquant.
+# Exemple :
+#   - outil: bandit
+#     regle: B608
+#     emplacement: app/notes.py:*
+#     raison: valeur constante, aucune entrée utilisateur
+#     responsable: prenom.nom
+#     expire: 2027-02-01
+exceptions: []

@@ -1,0 +1,21 @@
+# Règles maison : elles traduisent les erreurs propres à cette base de code.
+rules:
+  - id: sql-construit-par-fstring
+    languages: [python]
+    severity: ERROR
+    message: Requête SQL construite par interpolation. Utiliser des paramètres (%s).
+    metadata: {cwe: CWE-89}
+    patterns:
+      - pattern-either:
+          - pattern: query(f"...{$X}...", ...)
+          - pattern: query("..." + $X, ...)
+          - pattern: query("..." % $X, ...)
+          - pattern: query("...".format(...), ...)
+  - id: lecture-de-note-sans-proprietaire
+    languages: [python]
+    severity: ERROR
+    message: Accès à une note par son seul identifiant, sans vérifier le propriétaire (IDOR).
+    metadata: {cwe: CWE-639}
+    patterns:
+      - pattern: query("$SQL", ...)
+      - metavariable-regex: {metavariable: $SQL, regex: "(?is)^(select|delete|update).*\\bnotes\\b.*where id = %s\\s*$"}

@@ -1,0 +1,96 @@
+[
+ {
+  "faille": "Clé AWS dans le code",
+  "etape": "secrets",
+  "bloque": true,
+  "secondes": 0.9,
+  "regles": [
+   "gitleaks:aws-access-token",
+   "gitleaks:generic-api-key"
+  ]
+ },
+ {
+  "faille": "Injection SQL",
+  "etape": "sast",
+  "bloque": true,
+  "secondes": 11.3,
+  "regles": [
+   "semgrep:sql-construit-par-fstring"
+  ]
+ },
+ {
+  "faille": "Accès aux notes d'autrui (IDOR)",
+  "etape": "sast",
+  "bloque": true,
+  "secondes": 12.0,
+  "regles": [
+   "semgrep:lecture-de-note-sans-proprietaire"
+  ]
+ },
+ {
+  "faille": "Commande shell injectable",
+  "etape": "sast",
+  "bloque": true,
+  "secondes": 11.3,
+  "regles": [
+   "bandit:B602",
+   "semgrep:subprocess-shell-true"
+  ]
+ },
+ {
+  "faille": "XSS stockée",
+  "etape": "tests-securite",
+  "bloque": true,
+  "secondes": 5.9,
+  "regles": [
+   "tests-securite:test_stored_xss_is_escaped"
+  ]
+ },
+ {
+  "faille": "En-têtes de sécurité retirés",
+  "etape": "tests-securite",
+  "bloque": true,
+  "secondes": 5.9,
+  "regles": [
+   "tests-securite:test_security_headers[Content-Security-Policy]",
+   "tests-securite:test_security_headers[X-Content-Type-Options]",
+   "tests-securite:test_security_headers[X-Frame-Options]"
+  ]
+ },
+ {
+  "faille": "Dépendance vulnérable (PyYAML 5.3.1)",
+  "etape": "sca",
+  "bloque": true,
+  "secondes": 0.3,
+  "regles": [
+   "trivy-deps:CVE-2020-14343"
+  ]
+ },
+ {
+  "faille": "Conteneur exécuté en root",
+  "etape": "iac",
+  "bloque": true,
+  "secondes": 6.7,
+  "regles": [
+   "trivy-config:DS-0002"
+  ]
+ },
+ {
+  "faille": "Conteneur Kubernetes privilégié",
+  "etape": "iac",
+  "bloque": true,
+  "secondes": 6.1,
+  "regles": [
+   "trivy-config:KSV-0017"
+  ]
+ },
+ {
+  "faille": "Action GitHub non épinglée",
+  "etape": "iac",
+  "bloque": true,
+  "secondes": 5.8,
+  "regles": [
+   "zizmor:unpinned-uses"
+  ]
+ }
+]

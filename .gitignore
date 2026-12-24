@@ -1,0 +1,12 @@
+reports/
+.tools/
+__pycache__/
+*.pyc
+.coverage
+.venv/
+.env
+*.tfstate*
+.terraform/
+cosign.key
+kubeconfig*
+.staging/

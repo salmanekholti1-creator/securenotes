@@ -1,0 +1,27 @@
+# Environnement de développement local : docker compose up --build
+services:
+  app:
+    build: .
+    image: securenotes:${IMAGE_TAG:-dev}
+    environment:
+      DATABASE_URL: postgresql://securenotes:${DB_PASSWORD:?définir DB_PASSWORD}@db:5432/securenotes
+      SECRET_KEY: ${SECRET_KEY:?définir SECRET_KEY (32 caractères minimum)}
+      COOKIE_SECURE: "false"
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    environment:
+      POSTGRES_USER: securenotes
+      POSTGRES_DB: securenotes
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securenotes"]
+      interval: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,7 @@
+# Remplacer PROPRIETAIRE. Ces fichiers décident de ce qui part en production.
+*                    @PROPRIETAIRE
+/.github/            @PROPRIETAIRE
+/security/           @PROPRIETAIRE
+/scripts/            @PROPRIETAIRE
+/deploy/             @PROPRIETAIRE
+/.gitleaks.toml      @PROPRIETAIRE

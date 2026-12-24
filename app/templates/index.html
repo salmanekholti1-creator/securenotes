@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Nouvelle note</h1>
+  <form method="post" action="{{ url_for('notes.create') }}">
+    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+    <label>Titre <input name="title" maxlength="120" required></label>
+    <label>Contenu <textarea name="body" rows="3"></textarea></label>
+    <button>Enregistrer</button>
+  </form>
+</section>
+<section class="card">
+  <form method="get" class="search">
+    <label>Rechercher dans mes notes <input name="q" value="{{ term }}"></label>
+    <button>Rechercher</button>
+  </form>
+  <ul class="notes">
+    {% for note in notes %}
+    <li><a href="{{ url_for('notes.show', note_id=note.id) }}">{{ note.title }}</a></li>
+    {% else %}<li>Aucune note.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

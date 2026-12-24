@@ -1,0 +1,14 @@
+title = "SecureNotes"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cle-secrete-en-dur"
+description = "SECRET_KEY définie en dur dans le code"
+regex = '''SECRET_KEY\s*=\s*["']([^"'\s]{20,})["']'''
+secretGroup = 1
+entropy = 3.5
+
+[[allowlists]]
+description = "Marqueurs remplacés à l'exécution par demo/appliquer.sh"
+regexes = ['''__FAUX_SECRET__''', '''__FAUSSE_CLE_AWS__''']

@@ -1,0 +1,266 @@
+name: DevSecOps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Mode du quality gate (audit = signale sans bloquer ; la publication reste interdite)
+        type: choice
+        options: [enforce, audit]
+        default: enforce
+
+# Moindre privilège : aucun droit par défaut, chaque job déclare les siens.
+permissions: {}
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GATE_MODE: ${{ inputs.mode || 'enforce' }}
+
+jobs:
+  statique:
+    name: ${{ matrix.nom }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: Lint, id: lint, etapes: lint, outils: actionlint}
+          - {nom: Secrets, id: secrets, etapes: secrets, outils: gitleaks}
+          - {nom: Tests, id: tests, etapes: tests tests-securite, outils: ""}
+          - {nom: SAST, id: sast, etapes: sast, outils: ""}
+          - {nom: SCA, id: sca, etapes: sca, outils: trivy}
+          - {nom: IaC, id: iac, etapes: iac, outils: trivy hadolint kubeconform helm checkov}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Dépendances Python (empreintes vérifiées)
+        run: pip install --quiet --require-hashes -r requirements.txt -r requirements-dev.txt
+      - name: Outils de sécurité (empreintes vérifiées)
+        env:
+          OUTILS: ${{ matrix.outils }}
+        run: |
+          read -ra outils <<< "$OUTILS"
+          scripts/install-tools.sh "${outils[@]}"
+      - name: Analyse
+        env:
+          ETAPES: ${{ matrix.etapes }}
+        run: for etape in $ETAPES; do scripts/ci.sh "$etape"; done
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapports-${{ matrix.id }}
+          path: reports/
+          retention-days: 30
+
+  image:
+    name: Image, scan et SBOM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Outils de sécurité (empreintes vérifiées)
+        run: scripts/install-tools.sh trivy syft
+      - name: Construire et analyser l'image
+        run: scripts/ci.sh image
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapports-image
+          path: reports/
+          retention-days: 30
+
+  gate-statique:
+    name: Quality gate statique
+    needs: [statique, image]
+    # Le gate s'exécute même si une analyse a échoué : le rapport manquant bloquera la livraison.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: rapports-*
+          path: reports
+          merge-multiple: true
+      - run: scripts/ci.sh gate statique
+      - name: Tests et lint obligatoires
+        env:
+          RESULTAT: ${{ needs.statique.result }}
+        run: test "$RESULTAT" = success
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-statique
+          path: |
+            reports/gate-statique.*
+            reports/durees/gate-statique.json
+
+  preproduction:
+    name: Préproduction, DAST et gate final
+    needs: gate-statique
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - run: scripts/install-tools.sh helm kubectl terraform cosign
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*"
+          path: reports
+          merge-multiple: true
+      - name: Déployer l'image signée sur un cluster k3s éphémère
+        run: |
+          docker load -i reports/image.tar
+          scripts/staging.sh up
+      - name: Analyse dynamique OWASP ZAP
+        run: scripts/ci.sh dast "$(cat .staging/url)"
+      - run: scripts/ci.sh gate final
+      - name: Métriques et tableau de bord
+        if: always()
+        run: python scripts/metrics.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-final
+          path: |
+            reports/gate-final.*
+            reports/zap.*
+            reports/tableau-de-bord.html
+            reports/metriques.prom
+          retention-days: 90
+
+  publication:
+    name: Publication et signature
+    needs: preproduction
+    # Jamais depuis une pull request ni en mode audit.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # identité OIDC pour la signature sans clé
+      attestations: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/install-tools.sh cosign
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rapports-image
+          path: reports
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publier l'image analysée (la même archive, sans reconstruction)
+        id: push
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker load -i reports/image.tar
+          docker tag securenotes:ci "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect "$image:$GITHUB_SHA" --format '{{.Manifest.Digest}}')
+          { echo "image=$image"; echo "digest=$digest"; } >> "$GITHUB_OUTPUT"
+      - name: Signer l'image et attester le SBOM (Sigstore, sans clé)
+        env:
+          REF: ${{ steps.push.outputs.image }}@${{ steps.push.outputs.digest }}
+        run: |
+          cosign sign --yes "$REF"
+          cosign attest --yes --type cyclonedx --predicate reports/sbom.cdx.json "$REF"
+      - name: Attester la provenance (SLSA)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.push.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  production:
+    name: Promotion en production (GitOps)
+    needs: publication
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production # approbation manuelle configurée dans GitHub
+    permissions:
+      contents: write # pousse uniquement la branche gitops
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/install-tools.sh cosign
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Vérifier la signature avant promotion
+        env:
+          REF: ${{ needs.publication.outputs.image }}@${{ needs.publication.outputs.digest }}
+        run: |
+          cosign verify "$REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" > /dev/null
+      - name: Écrire le digest signé dans la branche gitops
+        env:
+          IMAGE: ${{ needs.publication.outputs.image }}
+          DIGEST: ${{ needs.publication.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          scripts/promote.sh "$IMAGE" "$DIGEST"
+
+  notification:
+    name: Notification
+    needs: [gate-statique, preproduction, publication, production]
+    if: ${{ failure() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Prévenir l'équipe (si SLACK_WEBHOOK_URL est défini)
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "Aucun webhook configuré."; exit 0; }
+          jq -n --arg t "Livraison bloquée sur $GITHUB_REPOSITORY : $LIEN" '{text: $t}' |
+            curl -fsS -H 'Content-Type: application/json' --data @- "$WEBHOOK"

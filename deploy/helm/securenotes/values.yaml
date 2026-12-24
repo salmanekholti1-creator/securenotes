@@ -1,0 +1,27 @@
+image:
+  repository: ghcr.io/PROPRIETAIRE/securenotes
+  # Le digest est obligatoire en pratique : c'est lui qui est signé et vérifié par Kyverno.
+  digest: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+replicas: 2
+service: {type: ClusterIP, port: 80}
+cookieSecure: "true"
+# Secret Kubernetes contenant SECRET_KEY, DATABASE_URL et POSTGRES_PASSWORD (créé hors du chart).
+existingSecret: securenotes-secrets
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}
+resources:
+  requests: {cpu: 50m, memory: 96Mi}
+  limits: {cpu: 500m, memory: 256Mi}
+networkPolicy: {enabled: true}
+postgres:
+  image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+  storage: 1Gi

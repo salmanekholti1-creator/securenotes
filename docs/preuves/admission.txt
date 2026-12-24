@@ -1,0 +1,8 @@
+### Image non signée du registre autorisé
+Error from server: admission webhook "ivpol.validate.kyverno.svc-fail-finegrained-images-signees" denied the request: Policy images-signees failed: Image refusée, aucune signature valide du pipeline.; verification details: image "172.30.0.10:5000/pirate@sha256:8f4d8ec8d5b2dfa4e337d6d8daf296a1f71203635ba2a1986873e3f617ec8391", attestor "pipeline": failed to verify cosign signatures: no signatures found
+### Image d'un registre externe
+Error from server: admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy registres-autorises failed: Image refusée, registre non autorisé.
+### Image signée par le pipeline
+pod/signee created (server dry run)
+### Pod privilégié
+Error from server (Forbidden): pods "priv" is forbidden: violates PodSecurity "restricted:latest": privileged (container "priv" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "priv" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "priv" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "priv" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "priv" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")

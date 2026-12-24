@@ -1,0 +1,5 @@
+global: {scrape_interval: 15s}
+scrape_configs:
+  - job_name: pipeline
+    fallback_scrape_protocol: PrometheusText0.0.4
+    static_configs: [{targets: ["metriques:80"]}]

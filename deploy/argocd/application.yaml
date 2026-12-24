@@ -1,0 +1,21 @@
+# GitOps : Argo CD tire l'état désiré depuis la branche « gitops ».
+# Le runner CI n'a donc jamais d'accès au cluster de production.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: securenotes
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/PROPRIETAIRE/securenotes.git
+    targetRevision: gitops
+    path: deploy/helm/securenotes
+    helm:
+      valueFiles: [values.yaml, values-production.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]

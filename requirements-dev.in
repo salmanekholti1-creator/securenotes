@@ -1,0 +1,11 @@
+-c requirements.txt
+bandit
+pre-commit
+pytest
+pytest-cov
+pyyaml
+ruff
+semgrep
+# semgrep importe encore pkg_resources, retiré des versions récentes de setuptools
+setuptools<81
+zizmor

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="card">
+  <h1>{{ note.title }}</h1>
+  <p class="body">{{ note.body }}</p>
+  <form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}">
+    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+    <button class="danger">Supprimer</button>
+  </form>
+</article>
+{% endblock %}

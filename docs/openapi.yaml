@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info: {title: SecureNotes API, version: 1.0.0}
+servers: [{url: /}]
+components:
+  securitySchemes:
+    jeton: {type: http, scheme: bearer}
+security: [{jeton: []}]
+paths:
+  /api/v1/notes:
+    get:
+      parameters: [{name: q, in: query, schema: {type: string}, example: test}]
+      responses: {"200": {description: Notes de l'utilisateur}, "401": {description: Jeton invalide}}
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: {type: string, maxLength: 120, example: Courses}
+                body: {type: string, maxLength: 10000, example: pain}
+      responses: {"201": {description: Note créée}, "400": {description: Titre invalide}}
+  /api/v1/notes/{id}:
+    get:
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}, example: 1}]
+      responses: {"200": {description: Note}, "404": {description: Introuvable}}
+  /api/v1/notes/import:
+    post:
+      requestBody:
+        content: {application/x-yaml: {schema: {type: string}, example: "- {title: Un, body: a}"}}
+      responses: {"201": {description: Notes importées}, "400": {description: YAML invalide}}
+  /api/v1/tools/resolve:
+    get:
+      parameters: [{name: host, in: query, required: true, schema: {type: string}, example: localhost}]
+      responses: {"200": {description: Adresse}, "400": {description: Nom invalide}}
