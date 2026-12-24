@@ -1,0 +1,5 @@
+# Écrit par le pipeline. Retour arrière : git revert de ce commit.
+image:
+  repository: ghcr.io/salmanekholti1-creator/securenotes
+  digest: sha256:0825bc227b0a5683e9394fd4b9182cf7908a397902d9b1da17f71ae30a0a06d3
+replicas: 2
