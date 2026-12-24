@@ -76,8 +76,12 @@ CASES = [
 def main():
     rows = []
     for name, step, file, before, after in CASES:
-        work = Path(tempfile.mkdtemp()) / "projet"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", ".tools", ".staging", "image.tar"))
+        work = Path(tempfile.mkdtemp(dir="/var/tmp")) / "projet"
+        shutil.copytree(
+            ROOT,
+            work,
+            ignore=shutil.ignore_patterns(".git", ".venv", ".terraform", ".tools", ".staging", "image.tar"),
+        )
         target = work / file
         text = target.read_text(encoding="utf-8")
         if before not in text:
