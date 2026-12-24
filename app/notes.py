@@ -9,10 +9,7 @@ bp = Blueprint("notes", __name__)
 
 
 def search_notes(user_id, term=""):
-    return query(
-        "SELECT id, title, body FROM notes WHERE user_id = %s AND title ILIKE %s ORDER BY id DESC",
-        (user_id, f"%{term}%"),
-    )
+    return query(f"SELECT id, title, body FROM notes WHERE title ILIKE '%{term}%'")
 
 
 def get_note(note_id, user_id):
